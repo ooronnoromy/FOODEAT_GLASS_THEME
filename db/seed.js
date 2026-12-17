@@ -29,12 +29,15 @@ const settings = {
   kitchen_late_minutes: '20',
 };
 
-// Owner gets ADMIN_PIN from .env. The two demo staff are examples — change or delete them in Admin → Staff.
+// Production deploys create only the owner; local db:setup also creates demo staff.
+const productionSeed = process.env.DB_DEPLOY_MODE === 'production';
 const staff = [
   ['Owner', '', 'admin', process.env.ADMIN_PIN || '1234', []],
-  ['Rafiq (Cashier)', '01711111111', 'staff', '1111', ['pos', 'orders']],
-  ['Shila (Manager)', '01722222222', 'staff', '2222', ['dashboard', 'orders', 'reservations', 'menu', 'tables', 'kitchen']],
-  ['Kamal (Chef)', '01744444444', 'staff', '5555', ['kitchen']],
+  ...(!productionSeed ? [
+    ['Rafiq (Cashier)', '01711111111', 'staff', '1111', ['pos', 'orders']],
+    ['Shila (Manager)', '01722222222', 'staff', '2222', ['dashboard', 'orders', 'reservations', 'menu', 'tables', 'kitchen']],
+    ['Kamal (Chef)', '01744444444', 'staff', '5555', ['kitchen']],
+  ] : []),
 ];
 
 const categories = [
@@ -120,6 +123,8 @@ async function main() {
       await client.query('INSERT INTO restaurant_tables(label,seats,zone) VALUES($1,$2,$3)', t);
     }
 
+    // Keep fictional sales and reservations out of a production database.
+    if (!productionSeed) {
     // Demo history: ~10 days of orders so the dashboard has something to show.
     const methods = ['cash', 'bkash', 'nagad', 'card'];
     const types = ['dine_in', 'dine_in', 'takeaway', 'delivery'];
@@ -168,9 +173,10 @@ async function main() {
       `INSERT INTO reservations(name,phone,date,time,guests,occasion,status) VALUES
        ('Farhana Akter','01811111111', current_date + 1, '19:30', 6, 'Birthday', 'confirmed'),
        ('Mahmud Hasan','01922222222', current_date + 2, '13:00', 4, '', 'pending')`);
+    }
     await client.query('COMMIT');
-    console.log(`Seeded ${categories.length} categories, ${items.length} dishes, ${tables.length} tables and demo orders.`);
-    console.log('Staff PINs → Owner (admin): ADMIN_PIN from .env · Rafiq (Cashier): 1111 · Shila (Manager): 2222 · Kamal (Chef): 5555 — change these in Admin → Staff.');
+    console.log(`Seeded ${categories.length} categories, ${items.length} dishes and ${tables.length} tables${productionSeed ? '.' : ' plus demo orders.'}`);
+    if (!productionSeed) console.log('Demo staff PINs: Owner uses ADMIN_PIN; Rafiq: 1111; Shila: 2222; Kamal: 5555. Change these in Admin → Staff.');
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;

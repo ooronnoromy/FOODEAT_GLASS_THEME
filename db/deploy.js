@@ -23,12 +23,15 @@ async function main() {
   }
 
   const script = hasFoodEatTables ? 'migrate.js' : 'seed.js';
+  if (!hasFoodEatTables && !/^\d{4,8}$/.test(process.env.ADMIN_PIN || '')) {
+    throw new Error('Set ADMIN_PIN to a unique 4–8 digit value before initializing the production database.');
+  }
   console.log(hasFoodEatTables
     ? 'FoodEat tables found; applying safe database migrations.'
     : 'Empty PostgreSQL database found; creating the FoodEat schema and initial data.');
   const result = spawnSync(process.execPath, [require('path').join(__dirname, script)], {
     stdio: 'inherit',
-    env: process.env,
+    env: { ...process.env, DB_DEPLOY_MODE: 'production' },
   });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
