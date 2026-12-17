@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:setup": "node db/seed.js",
-    "db:migrate": "node db/migrate.js"
+    "db:migrate": "node db/migrate.js",
+    "db:deploy": "node db/deploy.js"
   },
   "keywords": [],
   "author": "",

@@ -3,10 +3,10 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
+const { createPool } = require('../lib/db');
 const { hashPin } = require('../lib/pin');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = createPool();
 
 const settings = {
   restaurant_name: 'FoodEat',

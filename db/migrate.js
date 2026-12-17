@@ -1,10 +1,10 @@
 // Brings an existing FoodEat database up to date WITHOUT deleting any data.
 // Safe to run any number of times. Usage: npm run db:migrate
 require('dotenv').config();
-const { Pool } = require('pg');
+const { createPool } = require('../lib/db');
 const { hashPin } = require('../lib/pin');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = createPool();
 
 const steps = [
   // --- staff logins (version 2)

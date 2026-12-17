@@ -3,11 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const { Pool } = require('pg');
+const { createPool } = require('./lib/db');
 const { hashPin, verifyPin, validPin, PERMISSIONS } = require('./lib/pin');
 const bkash = require('./lib/bkash');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = createPool();
 const app = express();
 if (process.env.TRUST_PROXY) app.set('trust proxy', 1); // set when running behind nginx / a load balancer
 app.use(express.json({ limit: '1mb' }));

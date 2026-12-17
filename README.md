@@ -102,20 +102,15 @@ npm start                   # http://localhost:3000
 
 ## Deploying to Railway
 
-Railway detects this Node.js app from `package.json` and runs `npm start`. The server listens on Railway's `PORT` and `/healthz` checks both the app and its PostgreSQL connection.
+Railway detects this Node.js app from `package.json` and runs `npm start`. The server listens on Railway's `PORT` and `/healthz` checks both the app and its PostgreSQL connection. `npm run db:deploy` creates the schema and demo data on a new empty database, then uses the safe migration on later deployments.
 
 1. Push this project to a GitHub repository, then create a Railway project and deploy that repository as a service.
-2. Add a Railway PostgreSQL service. In the app service's Variables, add `DATABASE_URL` as a reference to the Postgres service's `DATABASE_URL` (select the variable reference in Railway rather than copying a local database address).
+2. Add a Railway PostgreSQL service. In the app service's Variables, add `DATABASE_URL` as a reference to the Postgres service's `DATABASE_URL` (for example, `${{Postgres.DATABASE_URL}}`; select the actual Postgres service name in Railway). Use the private/internal URL when the app is hosted in the same Railway project. If connecting through a public endpoint that requires TLS, also set `PGSSLMODE=require`.
 3. Set `ADMIN_PIN` to a new 4–8 digit PIN and set `SESSION_SECRET` to a long random value. Optionally set `TRUST_PROXY=1` and your bKash variables. Keep `.env` out of Git; never put production credentials in the repository.
-4. Initialize the new, empty Railway database exactly once. With the Railway CLI installed and linked to this project/environment, run this from the project directory:
+4. In the Railway app service settings, set the pre-deploy command to `npm run db:deploy` and the healthcheck path to `/healthz`, then deploy. The command initializes an empty database and migrates an existing FoodEat database without dropping its tables. It needs the app service's `DATABASE_URL` reference to be available to the pre-deploy command.
+5. The generated Railway domain serves the website; `/admin.html`, `/pos.html`, and `/kitchen.html` are the staff screens. In the staff panel, change or remove the demo staff PINs before taking orders. The bKash simulator is not a real payment method; configure and test merchant credentials before accepting real online payments.
 
-   ```bash
-   railway run npm run db:setup
-   ```
-
-   `db:setup` drops existing tables before creating demo data. Run it only against a brand-new database; it erases all existing restaurant data. For an existing database, use `railway run npm run db:migrate` instead.
-5. In the Railway service settings, set the pre-deploy command to `npm run db:migrate` so later deployments apply safe schema updates. Set the healthcheck path to `/healthz`, then deploy. The service's generated Railway domain serves the website; `/admin.html`, `/pos.html`, and `/kitchen.html` are the staff screens.
-6. In the staff panel, update the public website address to the generated HTTPS domain. Change or remove the demo staff PINs before taking orders. The bKash simulator is not a real payment method; configure and test merchant credentials before accepting real online payments.
+If the service fails its healthcheck, confirm that the app service has `DATABASE_URL` referencing the Railway Postgres service and that the database service is running. The log now reports a clear error when `DATABASE_URL` is missing or PostgreSQL cannot be reached. The site healthcheck also returns an error until the database is reachable and initialized.
 
 Railway's container filesystem is temporary. To keep menu photos uploaded through the admin panel across deploys, attach a Railway Volume to `/data` and set `UPLOAD_DIR=/data/uploads`. Back up the PostgreSQL database separately. A single app replica is expected when using local volume storage.
 
