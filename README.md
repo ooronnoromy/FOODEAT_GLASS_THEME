@@ -123,10 +123,10 @@ Demo accounts created by `db:setup`:
 
 | Name | Role | PIN | Pages |
 |---|---|---|---|
-| Owner | Admin | `ADMIN_PIN` from `.env` (default `1234`) | all |
-| Rafiq (Cashier) | Staff | `1111` | POS, Orders |
-| Shila (Manager) | Staff | `2222` | Dashboard, Orders, Reservations, Menu, Tables, Kitchen |
-| Kamal (Chef) | Staff | `5555` | Kitchen screen |
+| Owner | Admin | `ADMIN_PIN` from `.env` (default `**********`) | all |
+| Rafiq (Cashier) | Staff | `**********` | POS, Orders |
+| Shila (Manager) | Staff | `**********` | Dashboard, Orders, Reservations, Menu, Tables, Kitchen |
+| Kamal (Chef) | Staff | `**********` | Kitchen screen |
 
 **Before going live:** change the Owner PIN, and delete the demo staff or give them new PINs (Staff panel → Staff).
 
