@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodEat — Authentic Bangladeshi Restaurant</title>
+  <meta name="description" content="FoodEat — Kacchi biryani, ilish, bhuna and street food in Dhaka. Order online, book a table.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="backdrop"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span></div>
+
+  <nav class="nav glass">
+    <a class="logo" href="#home"><b>FOOD</b><i>EAT</i></a>
+    <ul id="nav-links">
+      <li><a href="#home" class="active" data-i18n="home">Home</a></li>
+      <li><a href="#menu" data-i18n="menu">Menu</a></li>
+      <li><a href="#about" data-i18n="about">About</a></li>
+      <li><a href="#reserve" data-i18n="reserve">Reservation</a></li>
+      <li><a href="#" id="track-link" data-i18n="track">Track Order</a></li>
+    </ul>
+    <div class="tools">
+      <button class="icon-btn" data-lang-toggle title="বাংলা / English">বাং</button>
+      <button class="icon-btn" data-theme-toggle title="Dark mode">🌙</button>
+      <button class="icon-btn" id="cart-btn" title="Cart">🛒<span class="badge" id="cart-count" hidden>0</span></button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <div class="table-bar glass" id="table-bar" hidden></div>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-text">
+        <h1 data-i18n="hero_title">Delicious Food Is <em>Waiting</em> For You</h1>
+        <p data-i18n="hero_text">From Old Dhaka kacchi to Padma ilish — authentic deshi flavours, cooked fresh every day by our master baburchis.</p>
+        <div class="cta">
+          <a href="#menu" class="btn" data-i18n="food_menu">Food Menu</a>
+          <a href="#reserve" class="btn ghost" data-i18n="book_table">Book a Table</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>30+</strong><span>Deshi dishes</span></div>
+          <div><strong>4.8★</strong><span>Guest rating</span></div>
+          <div><strong>35 min</strong><span>Avg. delivery</span></div>
+        </div>
+      </div>
+      <div class="hero-img">
+        <img class="plate" src="/img/menu/hero.jpg" alt="Kacchi biryani platter" onerror="this.src='/img/menu/kacchi.jpg'">
+        <div class="chip glass c1">🔥 <div><strong>Kacchi Biryani</strong>Today's bestseller</div></div>
+        <div class="chip glass c2">🛵 <div><strong>Free delivery</strong>over ৳1,500</div></div>
+      </div>
+    </section>
+
+    <!-- TOP LIST -->
+    <section id="top">
+      <div class="title"><h2 data-i18n="top_list">Top List</h2><p data-i18n="mainstay">Our mainstay menu</p></div>
+      <div class="top-list" id="top-list"></div>
+    </section>
+
+    <!-- FEATURE -->
+    <section id="about">
+      <div class="feature">
+        <img src="/img/menu/kacchi.jpg" alt="Kacchi biryani" class="reveal" onerror="this.src='/img/menu/fries.jpg'">
+        <div class="reveal">
+          <h2>The Secret Behind Our Kacchi Biryani</h2>
+          <p>Kalijira rice is ideal. Since it's short, fragrant and absorbs ghee beautifully, every grain stays separate while
+            soaking up the flavour of slow-cooked mutton — sealed with dough and cooked on dum for hours, just like Old Dhaka.</p>
+          <ul>
+            <li>Halal meat sourced fresh every morning</li>
+            <li>Pure ghee, saffron &amp; hand-ground spices</li>
+            <li>Served with borhani, salad and jali kabab</li>
+          </ul>
+          <a href="#menu" class="btn" onclick="setTimeout(()=>Site.pickCategory('biryani'),300)">Order Kacchi →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu">
+      <div class="title"><h2 data-i18n="full_menu">Our Menu</h2><p data-i18n="full_menu_sub">Tap a picture to add it to your order</p></div>
+      <div class="menu-tools">
+        <div class="chips" id="cat-chips"></div>
+      </div>
+      <div class="menu-tools">
+        <label class="search glass">🔍 <input id="search" type="search" placeholder="Search dishes…" data-i18n-ph="search"></label>
+        <div class="filters">
+          <label><input type="checkbox" id="f-veg"> <span data-i18n="veg_only">Veg only</span></label>
+          <label><input type="checkbox" id="f-mild"> <span data-i18n="not_spicy">Not spicy</span></label>
+          <select id="sort" class="input">
+            <option value="">Recommended</option>
+            <option value="price-asc">Price: low → high</option>
+            <option value="price-desc">Price: high → low</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </div>
+      </div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <!-- RESERVATION -->
+    <section id="reserve">
+      <div class="reserve glass">
+        <div class="side">
+          <h2 data-i18n="reserve_title">Book a Table</h2>
+          <p>Birthday, family dawat or office iftar — reserve your table in seconds. Family cabins and rooftop seating available.</p>
+          <p id="open-hours">🕐 Open daily</p>
+          <p id="contact-line">📞</p>
+        </div>
+        <form id="reserve-form">
+          <div class="field"><label>Full name</label><input name="name" required></div>
+          <div class="field"><label>Mobile</label><input name="phone" required placeholder="01XXXXXXXXX" pattern="(\+?88)?01[3-9][0-9]{8}"></div>
+          <div class="field"><label>Date</label><input name="date" type="date" required></div>
+          <div class="field"><label>Time</label><input name="time" type="time" required min="11:00" max="23:00" value="19:30"></div>
+          <div class="field"><label>Guests</label><input name="guests" type="number" min="1" max="50" value="4" required></div>
+          <div class="field"><label>Occasion</label>
+            <select name="occasion"><option value="">None</option><option>Birthday</option><option>Anniversary</option><option>Family Dawat</option><option>Office Party</option><option>Iftar</option></select>
+          </div>
+          <div class="field full"><label>Special request</label><textarea name="note" rows="2" placeholder="e.g. high chair, rooftop seat"></textarea></div>
+          <div class="field full"><button class="btn" type="submit">Confirm Reservation</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section>
+      <div class="title"><h2 data-i18n="services">Our Services</h2></div>
+      <div class="services">
+        <div class="service glass reveal"><div class="ic">📱</div><h4>Online Booking</h4><p>Reserve tables &amp; order online 24/7</p></div>
+        <div class="service glass reveal"><div class="ic">🛎️</div><h4>Catering Service</h4><p>Weddings, mezban &amp; corporate events</p></div>
+        <div class="service glass reveal"><div class="ic">👥</div><h4>Membership</h4><p>Earn points, get 10% off every 5th meal</p></div>
+        <div class="service glass reveal"><div class="ic">🛵</div><h4>Delivery Service</h4><p>Hot food across Dhaka in ~35 minutes</p></div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section>
+      <div class="title"><h2 data-i18n="reviews">What Guests Say</h2></div>
+      <div class="reviews">
+        <div class="review glass reveal">“The kacchi tastes exactly like Old Dhaka — soft mutton, perfect aloo. Borhani was on point.”<div class="who"><div class="av">N</div><div><b>Nusrat J.</b><br><small>★★★★★ Dhanmondi</small></div></div></div>
+        <div class="review glass reveal">“Shorshe ilish reminded me of my nanu's cooking. Rooftop seating is beautiful at night.”<div class="who"><div class="av">T</div><div><b>Tanvir A.</b><br><small>★★★★★ Gulshan</small></div></div></div>
+        <div class="review glass reveal">“Ordered for an office party of 40 — on time, well packed, and everyone loved the kala bhuna.”<div class="who"><div class="av">S</div><div><b>Sabrina K.</b><br><small>★★★★☆ Banani</small></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="cols glass">
+      <div><a class="logo" href="#home"><b>FOOD</b><i>EAT</i></a><p id="f-address"></p></div>
+      <div><h5>Explore</h5><ul><li><a href="#menu">Menu</a></li><li><a href="#reserve">Reservation</a></li><li><a href="#about">About</a></li></ul></div>
+      <div><h5>We accept</h5><ul><li>Cash · Card</li><li>bKash · Nagad · Rocket</li><li>Cash on Delivery</li></ul></div>
+      <div><h5>Staff</h5><ul><li><a href="/admin.html">Staff login</a></li><li><a href="/pos.html">POS / Billing</a></li></ul></div>
+    </div>
+    <p class="copy">© <span id="year"></span> FoodEat Restaurant, Dhaka. Prices include all ingredients; VAT &amp; service charge added at checkout.</p>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer glass" id="drawer" aria-label="Cart">
+    <header><h3 data-i18n="cart">Your Order</h3><button class="icon-btn" id="close-cart">✕</button></header>
+    <div class="content" id="cart-content"></div>
+    <footer id="cart-footer"></footer>
+  </aside>
+
+  <!-- MODALS -->
+  <div class="modal" id="receipt-modal"><div class="box glass">
+    <h3 id="receipt-title">🎉 Order placed!</h3>
+    <p id="receipt-text">Save your order number to track it.</p>
+    <div id="order-status"></div>
+    <details style="margin:12px 0"><summary style="cursor:pointer">Show receipt</summary><div id="receipt-view" style="margin-top:10px"></div></details>
+    <div style="display:flex;gap:10px"><button class="btn" id="print-btn">🖨️ Print receipt</button><button class="btn ghost" data-close>Close</button></div>
+  </div></div>
+
+  <div class="modal" id="track-modal"><div class="box glass">
+    <h3>Track your order</h3>
+    <form id="track-form" class="stack">
+      <div class="field"><label>Order number</label><input name="no" placeholder="FE-1050" required></div>
+      <div class="field"><label>Mobile used for the order</label><input name="phone"></div>
+      <button class="btn">Track</button>
+    </form>
+    <div id="track-result" style="margin-top:16px"></div>
+    <button class="btn ghost" data-close style="margin-top:12px">Close</button>
+  </div></div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/site.js"></script>
+</body>
+</html>

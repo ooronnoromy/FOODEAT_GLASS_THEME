@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodEat Admin — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .layout { display: grid; grid-template-columns: 230px 1fr; gap: 18px; width: min(1320px, 96vw); margin: 16px auto; }
+    .side { padding: 20px 14px; height: fit-content; position: sticky; top: 16px; }
+    .side a.tab { display: flex; gap: 10px; padding: 11px 14px; border-radius: 12px; text-decoration: none; margin-top: 4px; cursor: pointer; }
+    .side a.tab.active, .side a.tab:hover { background: var(--accent); color: #fff; }
+    .side .sep { height: 1px; background: var(--glass-border); margin: 14px 0; }
+    .who { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); font-size: .85rem; }
+    .who small { color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { padding: 18px; } .kpi span { font-size: .8rem; color: var(--muted); } .kpi strong { display: block; font-family: var(--head); font-size: 1.8rem; margin-top: 4px; }
+    .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-top: 14px; align-items: start; }
+    .card { padding: 18px; } .card h3 { margin: 0 0 12px; font-family: var(--head); font-weight: 500; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    table.data th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px; border-bottom: 1px solid var(--glass-border); }
+    table.data td { padding: 9px 8px; border-bottom: 1px dashed rgba(120,80,50,.2); vertical-align: middle; }
+    table.data .btn { white-space: nowrap; }
+    .st { padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; text-transform: capitalize; display: inline-block; }
+    .st.pending { background: #fde68a; color: #7a5200; } .st.preparing { background: #fed7aa; color: #9a3412; } .st.ready { background: #bfdbfe; color: #1e3a8a; }
+    .st.served { background: #ddd6fe; color: #4c1d95; } .st.completed, .st.paid, .st.confirmed, .st.seated, .st.admin { background: #bbf7d0; color: #14532d; }
+    .st.cancelled, .st.unpaid, .st.disabled { background: #fecaca; color: #7f1d1d; } .st.refunded, .st.staff { background: #e5e7eb; color: #374151; }
+    .st.qr { background: #e0e7ff; color: #3730a3; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .bar .input { padding: 8px 12px; border-radius: 10px; }
+    .menu-admin img, .menu-admin .img-fallback { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; font-size: 1.4rem; }
+    .switch { position: relative; width: 42px; height: 24px; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span { position: absolute; inset: 0; background: #ccc; border-radius: 24px; cursor: pointer; transition: .2s; }
+    .switch span::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .switch input:checked + span { background: var(--green); } .switch input:checked + span::before { transform: translateX(18px); }
+    .view { display: none; } .view.active { display: block; }
+    .lock { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: rgba(20,10,5,.35); backdrop-filter: blur(8px); }
+    .pin { padding: 30px; width: 320px; text-align: center; } .pin .dots { font-size: 1.8rem; letter-spacing: 10px; height: 40px; }
+    .pin .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .pin .pad button { height: 54px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass-strong); font-size: 1.2rem; cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .drop { border: 2px dashed rgba(200,120,74,.55); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; cursor: pointer; background: rgba(255,255,255,.3); }
+    .drop.over { background: rgba(200,120,74,.15); border-color: var(--accent); }
+    .drop .thumb { width: 110px; height: 110px; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.06); display: grid; place-items: center; font-size: 2rem; }
+    .drop .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .drop small { color: var(--muted); }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .perm-grid label { display: flex; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,.35); cursor: pointer; font-size: .88rem; }
+    .perm-grid label:has(input:checked) { border-color: var(--accent); background: rgba(200,120,74,.14); }
+    .perm-grid.disabled { opacity: .45; pointer-events: none; }
+    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .tcard { padding: 16px; text-align: center; }
+    .tcard .qr { background: #fff; border-radius: 12px; padding: 10px; width: 150px; margin: 8px auto; }
+    .tcard .qr svg { width: 100%; height: auto; display: block; }
+    .tcard h4 { margin: 0; font-family: var(--head); font-size: 1.3rem; }
+    .tcard .acts { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+    .note-box { padding: 12px 14px; border-radius: 12px; background: rgba(200,120,74,.12); font-size: .85rem; line-height: 1.5; margin-bottom: 14px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .kpis, .form-grid { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } .scroll-x { overflow-x: auto; } }
+    @media (max-width: 560px) { .kpis, .form-grid, .perm-grid { grid-template-columns: 1fr; } .drop { grid-template-columns: 80px 1fr; } .drop .thumb { width: 80px; height: 80px; } }
+  </style>
+</head>
+<body>
+  <div class="backdrop"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+
+  <div class="layout">
+    <aside class="side glass">
+      <a class="logo" href="/" style="padding:0 14px"><b>FOOD</b><i>EAT</i></a>
+      <p style="padding:0 14px;font-size:.8rem;color:var(--muted);margin:4px 0 12px">Staff panel</p>
+      <div class="who">👤 <b data-user-name></b><br><small>Logged in</small></div>
+      <nav id="tabs">
+        <a class="tab" data-view="dashboard" data-perm="dashboard">📊 Dashboard</a>
+        <a class="tab" data-view="orders" data-perm="orders">🧾 Orders <span class="badge" id="new-n" style="position:static" hidden></span></a>
+        <a class="tab" data-view="reservations" data-perm="reservations">📅 Reservations</a>
+        <a class="tab" data-view="menu" data-perm="menu">🍛 Menu</a>
+        <a class="tab" data-view="tables" data-perm="tables">🔳 Tables &amp; QR</a>
+        <a class="tab" data-view="staff" data-perm="staff">👥 Staff</a>
+        <a class="tab" data-view="settings" data-perm="settings">⚙️ Settings</a>
+      </nav>
+      <div class="sep"></div>
+      <a class="tab" href="/pos.html" data-perm="pos">💳 Open POS</a>
+      <a class="tab" href="/kitchen.html" data-perm="kitchen">👨‍🍳 Kitchen screen</a>
+      <a class="tab" href="/" target="_blank">🌐 View website</a>
+      <div style="display:flex;gap:8px;padding:10px 14px"><button class="icon-btn" data-theme-toggle>🌙</button><button class="btn ghost sm" id="logout">🔒 Log out</button></div>
+    </aside>
+
+    <main>
+      <!-- DASHBOARD -->
+      <div class="view" id="v-dashboard">
+        <div class="kpis">
+          <div class="kpi glass"><span>Today's revenue (paid)</span><strong id="k-rev">—</strong></div>
+          <div class="kpi glass"><span>Orders today</span><strong id="k-orders">—</strong></div>
+          <div class="kpi glass"><span>Active in kitchen</span><strong id="k-active">—</strong></div>
+          <div class="kpi glass"><span>Avg. ticket · Bookings today</span><strong id="k-avg">—</strong></div>
+        </div>
+        <div class="grid2">
+          <div class="card glass"><h3>Sales — last 7 days</h3><canvas id="c-week" height="120"></canvas></div>
+          <div class="card glass"><h3>Payment mix (30 days)</h3><canvas id="c-pay" height="180"></canvas></div>
+        </div>
+        <div class="grid2">
+          <div class="card glass"><h3>Live orders</h3><div class="scroll-x"><table class="data" id="live"></table></div></div>
+          <div class="card glass"><h3>Best sellers (30 days)</h3><table class="data" id="top"></table></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="view" id="v-orders">
+        <div class="card glass">
+          <div class="bar">
+            <h3 style="margin:0 auto 0 0">Orders</h3>
+            <input class="input" id="o-q" placeholder="Search no / name / phone">
+            <input class="input" id="o-date" type="date">
+            <select class="input" id="o-status"><option value="">All statuses</option><option value="active">Active</option>
+              <option>pending</option><option>preparing</option><option>ready</option><option>served</option><option>completed</option><option>cancelled</option></select>
+            <button class="btn sm" id="o-export">⬇ CSV</button>
+          </div>
+          <div class="scroll-x"><table class="data" id="orders"></table></div>
+        </div>
+      </div>
+
+      <!-- RESERVATIONS -->
+      <div class="view" id="v-reservations"><div class="card glass"><h3>Upcoming reservations</h3><div class="scroll-x"><table class="data" id="resv"></table></div></div></div>
+
+      <!-- MENU -->
+      <div class="view" id="v-menu">
+        <div class="card glass">
+          <div class="bar"><h3 style="margin:0 auto 0 0">Menu items</h3><input class="input" id="m-q" placeholder="Search"><button class="btn sm" id="m-new">+ New item</button></div>
+          <div class="scroll-x"><table class="data menu-admin" id="menu"></table></div>
+        </div>
+      </div>
+
+      <!-- TABLES & QR -->
+      <div class="view" id="v-tables">
+        <div class="card glass">
+          <div class="bar"><h3 style="margin:0 auto 0 0">Tables &amp; QR codes</h3>
+            <button class="btn ghost sm" id="t-print-all">🖨 Print all QR cards</button><button class="btn sm" id="t-new">+ Add table</button></div>
+          <div class="note-box">Stick each card on its table. Guests scan it with their phone camera, see the menu, and their order arrives here
+            already marked with the table. They can pay now with bKash or pay at the table.<br>
+            <b>QR link:</b> <span id="t-base"></span> — set your real web address in <i>Settings → Public website address</i> before printing.</div>
+          <div class="tables-grid" id="tables"></div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="view" id="v-staff">
+        <div class="card glass">
+          <div class="bar"><h3 style="margin:0 auto 0 0">Staff &amp; page access</h3><button class="btn sm" id="s-new">+ Add staff</button></div>
+          <div class="note-box">Each person logs in with their own PIN. <b>Admins</b> can open every page. <b>Staff</b> only see the pages you tick.
+            The public website never needs a PIN. Bills record who made them.</div>
+          <div class="scroll-x"><table class="data" id="staff"></table></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="view" id="v-settings">
+        <div class="card glass">
+          <h3>Restaurant &amp; billing settings</h3>
+          <div class="note-box" id="bkash-status"></div>
+          <form id="settings" class="form-grid"></form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- order detail -->
+  <div class="modal" id="order-modal"><div class="box glass" style="width:min(460px,100%)"><div id="order-detail"></div></div></div>
+
+  <!-- menu item editor -->
+  <div class="modal" id="item-modal"><div class="box glass">
+    <h3 id="item-title">Menu item</h3>
+    <form id="item-form" class="form-grid">
+      <div class="field"><label for="f-name">Name (English)</label><input id="f-name" name="name" required></div>
+      <div class="field"><label for="f-name-bn">নাম (বাংলা)</label><input id="f-name-bn" name="name_bn" required></div>
+      <div class="field"><label for="item-cat">Category</label><select name="category_id" id="item-cat"></select></div>
+      <div class="field"><label for="f-price">Price (৳)</label><input id="f-price" name="price" type="number" min="0" step="1" required></div>
+      <div class="field full"><label for="f-desc">Description</label><textarea id="f-desc" name="description" rows="2"></textarea></div>
+      <div class="field full">
+        <label>Photo</label>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload photo">
+          <div class="thumb" id="thumb">📷</div>
+          <div><b>Click to choose a photo</b> or drag it here<br><small>JPG, JPEG or PNG · up to 5 MB · resized automatically</small>
+            <div id="up-status" style="font-size:.8rem;margin-top:6px"></div></div>
+        </div>
+        <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+        <details style="margin-top:6px"><summary style="cursor:pointer;font-size:.8rem;color:var(--muted)">…or paste an image link</summary>
+          <input class="input" id="f-image" name="image" placeholder="https://… or /img/menu/kacchi.jpg" style="width:100%;margin-top:6px"></details>
+      </div>
+      <div class="field"><label for="f-spicy">Spice level (0–3)</label><input id="f-spicy" name="spicy" type="number" min="0" max="3"></div>
+      <div class="field"><label for="f-prep">Prep time (min)</label><input id="f-prep" name="prep_minutes" type="number" min="1"></div>
+      <label class="field"><span><input type="checkbox" name="is_veg"> Vegetarian</span></label>
+      <label class="field"><span><input type="checkbox" name="popular"> Bestseller (shows in Top List)</span></label>
+      <div class="field full" style="flex-direction:row;gap:10px"><button class="btn" id="item-save">Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+    </form>
+  </div></div>
+
+  <!-- staff editor -->
+  <div class="modal" id="staff-modal"><div class="box glass">
+    <h3 id="staff-title">Staff</h3>
+    <form id="staff-form" class="stack">
+      <div class="form-grid">
+        <div class="field"><label for="s-name">Name</label><input id="s-name" name="name" required placeholder="e.g. Rafiq (Cashier)"></div>
+        <div class="field"><label for="s-phone">Mobile</label><input id="s-phone" name="phone" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label for="s-role">Role</label><select id="s-role" name="role"><option value="staff">Staff — only ticked pages</option><option value="admin">Admin — every page</option></select></div>
+        <div class="field"><label for="s-pin" id="s-pin-label">PIN (4–8 digits)</label><input id="s-pin" name="pin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" autocomplete="new-password"></div>
+      </div>
+      <div class="field"><label>Pages this person can open</label><div class="perm-grid" id="perm-grid"></div></div>
+      <label class="field" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="active" id="s-active" checked> Account active (untick to block login)</label>
+      <div style="display:flex;gap:10px"><button class="btn">Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+    </form>
+  </div></div>
+
+  <!-- table editor -->
+  <div class="modal" id="table-modal"><div class="box glass" style="width:min(400px,100%)">
+    <h3 id="table-title">Table</h3>
+    <form id="table-form" class="stack">
+      <div class="field"><label for="tb-label">Table name</label><input id="tb-label" name="label" required placeholder="e.g. T7"></div>
+      <div class="field"><label for="tb-seats">Seats</label><input id="tb-seats" name="seats" type="number" min="1" max="50" value="4"></div>
+      <div class="field"><label for="tb-zone">Area</label><input id="tb-zone" name="zone" value="Main Hall" list="zones"><datalist id="zones"><option>Main Hall</option><option>Family Cabin</option><option>Rooftop</option></datalist></div>
+      <div style="display:flex;gap:10px"><button class="btn">Save</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+    </form>
+  </div></div>
+
+  <div class="lock" id="lock" hidden><div class="pin glass">
+    <a class="logo" href="/"><b>FOOD</b><i>EAT</i></a><p>Enter your staff PIN</p>
+    <div class="dots" id="dots"></div><div class="pad" id="pad"></div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:12px">Only the pages the admin gave you will open.</p>
+  </div></div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/vendor/chart.js/chart.umd.js"></script>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

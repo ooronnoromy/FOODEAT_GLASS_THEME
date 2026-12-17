@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodEat POS — Billing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { height: 100vh; overflow: hidden; }
+    .pos { display: grid; grid-template-columns: 1fr 420px; gap: 16px; height: calc(100vh - 86px); padding: 0 16px 16px; }
+    .topbar { display: flex; align-items: center; gap: 16px; margin: 12px 16px; padding: 10px 18px; border-radius: 16px; }
+    .topbar .clock { margin-left: auto; font-family: var(--head); font-size: 1.05rem; }
+    .panel { display: flex; flex-direction: column; overflow: hidden; padding: 16px; }
+    .panel .scroll { overflow: auto; flex: 1; margin-top: 12px; padding-right: 4px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .tile { border-radius: 16px; overflow: hidden; background: var(--glass-strong); cursor: pointer; border: 2px solid transparent; transition: .15s; position: relative; user-select: none; }
+    .tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .tile:active { transform: scale(.97); }
+    .tile .ph { aspect-ratio: 4/3; overflow: hidden; } .tile .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .tile .ph .img-fallback { font-size: 2.2rem; }
+    .tile .nm { padding: 8px 10px 2px; font-size: .83rem; font-weight: 600; line-height: 1.25; }
+    .tile .pr { padding: 0 10px 9px; color: var(--accent-dark); font-weight: 700; font-size: .85rem; }
+    [data-theme='dark'] .tile .pr { color: var(--accent-2); }
+    .tile .q { position: absolute; top: 6px; right: 6px; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: .8rem; }
+    .tile.off { opacity: .4; pointer-events: none; }
+    .bill-lines { flex: 1; overflow: auto; margin: 10px 0; }
+    .bl { display: grid; grid-template-columns: 1fr auto 70px 22px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed rgba(120,80,50,.25); font-size: .86rem; }
+    .bl .x { border: 0; background: none; cursor: pointer; color: #b42318; font-size: 1rem; }
+    .bl small { color: var(--muted); cursor: pointer; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row2 .input, .input.sm { padding: 7px 10px; font-size: .85rem; border-radius: 10px; width: 100%; }
+    .quick { display: flex; gap: 6px; flex-wrap: wrap; } .quick button { flex: 1; }
+    .change { display: flex; justify-content: space-between; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: rgba(91,125,58,.15); color: var(--green); }
+    .lock { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: rgba(20,10,5,.35); backdrop-filter: blur(8px); }
+    .pin { padding: 30px; width: 300px; text-align: center; }
+    .pin .dots { font-size: 1.8rem; letter-spacing: 10px; height: 40px; }
+    .pin .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .pin .pad button { height: 54px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass-strong); font-size: 1.2rem; cursor: pointer; }
+    .kbd { font-size: .7rem; opacity: .7; }
+    @media (max-width: 900px) { body { overflow: auto; height: auto; } .pos { grid-template-columns: 1fr; height: auto; } .panel { max-height: none; } }
+  </style>
+</head>
+<body>
+  <div class="backdrop"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+
+  <div class="topbar glass">
+    <a class="logo" href="/"><b>FOOD</b><i>EAT</i></a><strong style="font-family:var(--head)">POS · Billing</strong>
+    <span class="clock" id="clock"></span>
+    <span style="font-size:.85rem">👤 <b data-user-name></b></span>
+    <a class="btn ghost sm" href="/kitchen.html" id="to-kitchen" hidden>👨‍🍳 Kitchen</a>
+    <a class="btn ghost sm" href="/admin.html" id="to-admin" hidden>📊 Staff panel</a>
+    <button class="icon-btn" data-theme-toggle>🌙</button>
+    <button class="btn ghost sm" id="logout" title="Log out">🔒 Log out</button>
+  </div>
+
+  <div class="pos">
+    <!-- MENU PANEL -->
+    <section class="panel glass">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label class="search glass" style="flex:1;min-width:220px">🔍 <input id="search" placeholder="Search item… (F2)"></label>
+      </div>
+      <div class="chips" id="chips" style="margin-top:12px"></div>
+      <div class="scroll"><div class="tiles" id="tiles"></div></div>
+    </section>
+
+    <!-- BILL PANEL -->
+    <section class="panel glass">
+      <div class="seg" id="type">
+        <button data-type="dine_in" class="active">🍽 Dine-in</button><button data-type="takeaway">🥡 Takeaway</button><button data-type="delivery">🛵 Delivery</button>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <select id="table" class="input"></select>
+        <input id="cust-phone" class="input" placeholder="Customer phone">
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <input id="cust-name" class="input" placeholder="Customer name">
+        <input id="address" class="input" placeholder="Delivery address" hidden>
+        <input id="note" class="input" placeholder="Order note">
+      </div>
+
+      <div class="bill-lines" id="lines"></div>
+
+      <div class="row2">
+        <div style="display:flex;gap:6px">
+          <select id="disc-type" class="input" style="width:70px"><option value="amount">৳</option><option value="percent">%</option></select>
+          <input id="disc" class="input" type="number" min="0" placeholder="Discount">
+        </div>
+        <div class="pay-opts" id="pay" style="grid-template-columns:repeat(4,1fr)">
+          <label title="Cash"><input type="radio" name="pay" value="cash" checked><span>💵</span></label>
+          <label title="bKash"><input type="radio" name="pay" value="bkash"><span>bK</span></label>
+          <label title="Nagad"><input type="radio" name="pay" value="nagad"><span>Ng</span></label>
+          <label title="Card"><input type="radio" name="pay" value="card"><span>💳</span></label>
+        </div>
+      </div>
+
+      <div class="totals" id="totals" style="margin-top:10px"></div>
+
+      <div id="cash-box" style="margin-top:10px" class="stack">
+        <div class="row2"><input id="paid" class="input" type="number" min="0" placeholder="Cash received"><div class="change"><span>Change</span><span id="change">৳0</span></div></div>
+        <div class="quick" id="quick"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+        <button class="btn ghost sm" id="clear">🗑 Clear</button>
+        <button class="btn ghost sm" id="hold">✋ Hold <span class="badge" id="held-n" style="position:static" hidden></span></button>
+        <button class="btn ghost sm" id="kot-only" title="Send to kitchen, collect payment later">🧾 KOT only</button>
+      </div>
+      <button class="btn green block" id="charge" style="margin-top:8px;padding:14px">Charge &amp; Print Bill <span class="kbd">(F9)</span></button>
+    </section>
+  </div>
+
+  <div class="modal" id="done-modal"><div class="box glass" style="width:min(420px,100%)">
+    <h3 id="done-title">✅ Payment received</h3>
+    <div id="done-receipt"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+      <button class="btn" id="re-print">🖨 Print bill</button><button class="btn ghost" id="print-kot">🧾 Print KOT</button>
+    </div>
+    <button class="btn ghost block" data-close style="margin-top:8px">New order (Esc)</button>
+  </div></div>
+
+  <div class="modal" id="held-modal"><div class="box glass"><h3>Held orders</h3><div id="held-list"></div><button class="btn ghost block" data-close style="margin-top:10px">Close</button></div></div>
+
+  <div class="lock" id="lock" hidden>
+    <div class="pin glass">
+      <a class="logo" href="/"><b>FOOD</b><i>EAT</i></a>
+      <p>Enter your staff PIN</p>
+      <div class="dots" id="dots"></div>
+      <div class="pad" id="pad"></div>
+      <p class="kbd" style="margin-top:12px">Ask the admin for your PIN</p>
+    </div>
+  </div>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/pos.js"></script>
+</body>
+</html>

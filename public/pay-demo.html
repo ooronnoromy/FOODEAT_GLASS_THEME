@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test payment — FoodEat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .card { width: min(420px, 100%); padding: 28px; text-align: center; }
+    .test { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fde68a; color: #7a5200; font-weight: 700; font-size: .78rem; }
+    .amt { font-size: 2.4rem; font-weight: 700; margin: 10px 0 2px; font-family: var(--head); }
+    .card p { color: var(--muted); line-height: 1.55; }
+    .acts { display: grid; gap: 10px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="backdrop"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+  <div class="wrap">
+    <div class="card glass">
+      <span class="test">TEST MODE — NO REAL MONEY</span>
+      <h2 style="margin:14px 0 0">Payment simulator</h2>
+      <div class="amt" id="amt">৳0</div>
+      <div id="inv"></div>
+      <p>This screen stands in for the bKash checkout while the restaurant has not added its bKash merchant keys.
+        Choose what should happen to test the order flow. Nothing is charged.</p>
+      <div class="acts">
+        <button class="btn green" data-s="success">✅ Simulate successful payment</button>
+        <button class="btn ghost" data-s="failure">❌ Simulate failed payment</button>
+        <button class="btn ghost" data-s="cancel">↩ Cancel</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    {
+      const qs = new URLSearchParams(location.search);
+      const id = qs.get('paymentID') || '';
+      document.getElementById('amt').textContent = '৳' + Number(qs.get('amount') || 0).toLocaleString('en-IN');
+      document.getElementById('inv').textContent = 'Order ' + (qs.get('invoice') || '');
+      // Only ever return to this site's own callback
+      const cb = new URL(qs.get('callback') || '/api/payments/bkash/callback', location.origin);
+      const target = cb.origin === location.origin ? cb.pathname : '/api/payments/bkash/callback';
+      document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => {
+        location.href = `${target}?paymentID=${encodeURIComponent(id)}&status=${b.dataset.s}`;
+      }));
+    }
+  </script>
+</body>
+</html>

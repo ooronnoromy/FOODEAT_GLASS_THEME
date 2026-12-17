@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodEat Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root { --ok: #3f9d5a; --warn: #e0a019; --late: #d9412b; }
+    body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+    .kbar { display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 10px 16px; border-radius: 16px; flex-wrap: wrap; }
+    .kbar h1 { font-family: var(--head); font-size: 1.3rem; margin: 0; font-weight: 500; }
+    .kbar .clock { font-family: var(--head); font-size: 1.3rem; margin-left: auto; }
+    .stat { font-size: .82rem; color: var(--muted); } .stat b { color: var(--ink); font-size: 1rem; }
+    .kbtn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--glass-strong); cursor: pointer; font-weight: 600; font-size: .9rem; }
+    .kbtn:hover { border-color: var(--accent); }
+    .kbtn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+    .col { display: flex; flex-direction: column; min-height: 0; padding: 0; border-radius: 18px; background: rgba(0,0,0,.18); }
+    [data-theme='light'] .col { background: rgba(255,255,255,.3); }
+    .col > h2 { margin: 0; padding: 12px 16px; font-family: var(--head); font-weight: 500; font-size: 1.15rem; display: flex; justify-content: space-between; align-items: center; }
+    .col > h2 span { min-width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: .95rem; font-weight: 700; padding: 0 8px; }
+    .col.new > h2 span { background: #e9a23b; color: #1f1a17; } .col.cooking > h2 span { background: var(--accent); color: #fff; } .col.ready > h2 span { background: var(--ok); color: #fff; }
+    .tickets { flex: 1; overflow-y: auto; padding: 0 10px 12px; display: grid; gap: 10px; align-content: start; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .ticket { border-radius: 16px; overflow: hidden; background: var(--glass-strong); border: 1px solid var(--glass-border); display: flex; flex-direction: column; }
+    .ticket.fresh { animation: flash 1s ease 3; }
+    @keyframes flash { 50% { box-shadow: 0 0 0 4px #e9a23b; } }
+    .th { display: flex; align-items: center; gap: 8px; padding: 10px 12px; color: #fff; background: var(--ok); }
+    .th.warn { background: var(--warn); color: #1f1a17; } .th.late { background: var(--late); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { filter: brightness(1.25); } }
+    .th .where { font-family: var(--head); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+    .th .no { font-size: .8rem; opacity: .9; }
+    .th .timer { margin-left: auto; font-family: var(--head); font-size: 1.35rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 0; }
+    .tag2 { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    [data-theme='light'] .tag2 { background: rgba(0,0,0,.07); }
+    .tag2.qr { background: #e0e7ff; color: #3730a3; } .tag2.pay { background: #fde68a; color: #7a5200; } .tag2.paid { background: #bbf7d0; color: #14532d; }
+    .items { list-style: none; margin: 0; padding: 6px 8px; flex: 1; }
+    .items button { width: 100%; display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; text-align: left; border: 0; background: none; color: inherit;
+      padding: 8px 6px; border-radius: 10px; cursor: pointer; font-size: 1.05rem; min-height: 44px; }
+    .items button:hover { background: rgba(255,255,255,.06); }
+    .items .q { font-family: var(--head); font-weight: 700; font-size: 1.3rem; color: var(--accent-2); }
+    .items .n { font-weight: 600; line-height: 1.3; }
+    .items .n small { display: block; font-weight: 400; color: #ffcf6e; font-size: .85rem; }
+    [data-theme='light'] .items .n small { color: #9a3412; }
+    .items .done .n, .items .done .q { text-decoration: line-through; opacity: .45; }
+    .onote { margin: 0 12px 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,207,110,.15); color: #ffcf6e; font-size: .9rem; }
+    [data-theme='light'] .onote { color: #7a5200; background: #fef3c7; }
+    .acts { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 10px 12px 12px; }
+    .acts .main { min-height: 54px; font-size: 1.05rem; }
+    .acts .back { min-height: 54px; min-width: 54px; }
+    .col .empty { color: var(--muted); padding: 30px 10px; text-align: center; }
+    .side { position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100vw); z-index: 100; transform: translateX(105%); transition: transform .3s;
+      display: flex; flex-direction: column; border-radius: 20px 0 0 20px; background: var(--glass-strong); }
+    .side.open { transform: none; }
+    .side header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--glass-border); }
+    .side header h3 { margin: 0; font-family: var(--head); }
+    .side .content { overflow: auto; padding: 10px 18px 20px; flex: 1; }
+    .allday div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--glass-border); font-size: 1.05rem; }
+    .allday b { font-family: var(--head); font-size: 1.3rem; color: var(--accent-2); }
+    .soldout label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--glass-border); cursor: pointer; }
+    .soldout input { width: 22px; height: 22px; accent-color: var(--late); }
+    .soldout .off { color: var(--late); font-weight: 700; }
+    .soldout h4 { margin: 14px 0 2px; font-size: .8rem; color: var(--muted); font-weight: 500; }
+    .lock { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: rgba(20,10,5,.5); backdrop-filter: blur(8px); }
+    .pin { padding: 30px; width: 320px; text-align: center; } .pin .dots { font-size: 1.8rem; letter-spacing: 10px; height: 40px; }
+    .pin .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .pin .pad button { height: 58px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass-strong); font-size: 1.3rem; cursor: pointer; }
+    .sound-tip { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 90; }
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .board { grid-template-columns: repeat(3, 86vw); overflow-x: auto; scroll-snap-type: x mandatory; }
+      .col { scroll-snap-align: start; max-height: 80vh; }
+      .kbar .clock { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .th.late, .ticket.fresh { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="backdrop"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
+  <header class="kbar glass">
+    <a class="logo" href="/"><b>FOOD</b><i>EAT</i></a><h1>Kitchen</h1>
+    <span class="stat">Avg. cook time today <b id="avg">—</b></span>
+    <span class="stat">Done today <b id="done-n">0</b></span>
+    <span class="clock" id="clock"></span>
+    <button class="kbtn" id="allday-btn">📋 All-day</button>
+    <button class="kbtn" id="soldout-btn">🚫 Sold out</button>
+    <button class="kbtn" id="sound-btn" title="Sound for new orders">🔔 Sound on</button>
+    <button class="kbtn" id="full-btn" title="Full screen">⛶</button>
+    <button class="kbtn" data-theme-toggle title="Light / dark">☀️</button>
+    <span class="stat">👨‍🍳 <b data-user-name></b></span>
+    <button class="kbtn" id="logout">🔒 Log out</button>
+  </header>
+
+  <main class="board" id="board">
+    <section class="col new"><h2>🆕 New <span id="n-new">0</span></h2><div class="tickets" id="c-new"></div></section>
+    <section class="col cooking"><h2>🔥 Cooking <span id="n-cooking">0</span></h2><div class="tickets" id="c-cooking"></div></section>
+    <section class="col ready"><h2>✅ Ready to serve <span id="n-ready">0</span></h2><div class="tickets" id="c-ready"></div></section>
+  </main>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="side glass" id="allday">
+    <header><h3>📋 All-day — still to cook</h3><button class="icon-btn" data-close-side aria-label="Close">✕</button></header>
+    <div class="content"><p class="stat">Every dish not yet ticked off, in New and Cooking orders.</p><div class="allday" id="allday-list"></div></div>
+  </aside>
+  <aside class="side glass" id="soldout">
+    <header><h3>🚫 Sold out</h3><button class="icon-btn" data-close-side aria-label="Close">✕</button></header>
+    <div class="content"><p class="stat">Tick a dish when it runs out. It disappears from the website, QR menu and POS until you untick it.</p><div class="soldout" id="soldout-list"></div></div>
+  </aside>
+
+  <button class="btn sound-tip" id="sound-tip" hidden>🔈 Tap once to turn on order sounds</button>
+
+  <div class="lock" id="lock" hidden><div class="pin glass">
+    <a class="logo" href="/"><b>FOOD</b><i>EAT</i></a><p>Kitchen — enter your PIN</p>
+    <div class="dots" id="dots"></div><div class="pad" id="pad"></div>
+  </div></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/kitchen.js"></script>
+</body>
+</html>
